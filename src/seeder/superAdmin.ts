@@ -29,13 +29,13 @@ const seedSuperAdmin = async (): Promise<void> => {
       process.exit(0);
     }
 
-    const admin = await User.create({
-    fullName: "Bukola Olafenwa",
-    email: "bukolaolafenwa@gmail.com",
-    password: "Admin1234",
-    role: UserRole.SUPER_ADMIN,
-    isVerified: true,
-  });
+   const admin = await User.create({
+  fullName: process.env.ADMIN_NAME,
+  email: process.env.ADMIN_EMAIL,
+  password: process.env.ADMIN_PASSWORD,
+  role: UserRole.SUPER_ADMIN,
+  isVerified: true,
+});
 
     console.log(
       `Super Admin created successfully: ${admin.email}`
