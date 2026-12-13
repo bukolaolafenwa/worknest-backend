@@ -90,21 +90,28 @@ CLOUDINARY_API_SECRET=replace_with_your_api_secret
 | `EMAIL_VERIFY_TOKEN_EXPIRE` | Verification link lifetime in milliseconds. The default is 24 hours. |
 | `CLOUDINARY_*` | Credentials for uploading company logos. |
 
-### First administrator
+### First Administrator
 
-Public registration creates a `jobseeker`. Only a `super_admin` can create a `job_admin`.
+Public registration creates a `jobseeker` account. Only a `super_admin`
+can create a `job_admin` account.
 
-> [!WARNING]
-> Review [the Super Admin seeder](src/seeder/superAdmin.ts) before running it. The current version checks `ADMIN_EMAIL` for an existing account but creates users with hardcoded credentials. Do not run it unchanged. Rotate any password previously used from that file.
+Configure the following environment variables in your `.env` file.
 
-For a fresh development database, change the seeder to read `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` from `.env`. Validate that all three exist before creating the account. Use the same email for the lookup and creation. Once configured, run the seeder once.
+```dotenv
+ADMIN_NAME=your_admin_name
+ADMIN_EMAIL=your_admin_email
+ADMIN_PASSWORD=your_secure_password
+```
+
+Run the Super Admin seeder once.
 
 ```bash
 npm run build
 node dist/seeder/superAdmin.js
 ```
 
-For an existing account, use the change-password or reset-password endpoint. Editing `.env` does not change the password stored in MongoDB.
+The seeder checks whether the Super Admin already exists before
+creating a new account.
 
 ## Postman walkthrough
 

@@ -22,8 +22,6 @@ const seedSuperAdmin = async (): Promise<void> => {
   role: UserRole.SUPER_ADMIN,
   });
 
-   console.log("Existing Admin:", existingAdmin);
-
     if (existingAdmin) {
       console.log("Super Admin already exists");
       process.exit(0);
