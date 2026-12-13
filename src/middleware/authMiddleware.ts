@@ -1,9 +1,15 @@
-import { Request, Response, NextFunction } from "express";
+import {
+  Request,
+  Response,
+  NextFunction,
+} from "express";
+
 import jwt from "jsonwebtoken";
+
+import User from "../models/User";
 
 // ============================================================
 // PROTECT MIDDLEWARE
-// Verifies JWT token and attaches user data to req.user
 // ============================================================
 
 export const protect = async (
@@ -14,53 +20,92 @@ export const protect = async (
   try {
     let token: string | undefined;
 
-    // Authorization Header:
-    // Bearer eyJhbGciOiJIUzI1NiIs...
+    // Retrieve Bearer token
 
     if (
       req.headers.authorization &&
-      req.headers.authorization.startsWith("Bearer ")
+      req.headers.authorization.startsWith(
+        "Bearer "
+      )
     ) {
-      token = req.headers.authorization.split(" ")[1];
+      token =
+        req.headers.authorization.split(
+          " "
+        )[1];
     }
 
     if (!token) {
       res.status(401).json({
         success: false,
-        message: "Not authorized - no token provided",
+        message:
+          "Not authorized - no token provided",
       });
+
       return;
     }
 
-    const secret = process.env.JWT_SECRET;
+    const secret =
+      process.env.JWT_SECRET;
 
     if (!secret) {
-      throw new Error("JWT_SECRET is not configured");
+      throw new Error(
+        "JWT_SECRET is not configured"
+      );
     }
 
-    const decoded = jwt.verify(token, secret) as {
+    // Verify JWT
+
+    const decoded = jwt.verify(
+      token,
+      secret
+    ) as {
       id: string;
       role: string;
+      sessionVersion?: number;
     };
 
-    // Attach user info to request
+    // Retrieve current user information
+
+    const user = await User.findById(
+      decoded.id
+    ).select("role sessionVersion");
+
+    // Reject tokens issued before
+    // a password change or reset
+
+    if (
+      !user ||
+      (decoded.sessionVersion ?? 0) !==
+        user.sessionVersion
+    ) {
+      res.status(401).json({
+        success: false,
+        message: "Please log in again",
+      });
+
+      return;
+    }
+
+    // Attach user information
 
     req.user = {
       id: decoded.id,
-      role: decoded.role,
+      role: user.role,
     };
 
     next();
-  } catch (error) {
+
+  } catch {
     res.status(401).json({
       success: false,
-      message: "Not authorized - invalid or expired token",
+      message:
+        "Not authorized - invalid or expired token",
     });
   }
 };
 
 // ============================================================
-// ROLE-BASED AUTHORIZATION MIDDLEWARE
+// ROLE-BASED AUTHORIZATION
 // ============================================================
 
 export const authorize =
@@ -75,18 +120,21 @@ export const authorize =
         success: false,
         message: "Not authorized",
       });
+
       return;
     }
 
-    if (!roles.includes(req.user.role)) {
+    if (
+      !roles.includes(req.user.role)
+    ) {
       res.status(403).json({
         success: false,
         message:
           "Access denied - insufficient permissions",
       });
+
       return;
     }
 
     next();
   };
-  

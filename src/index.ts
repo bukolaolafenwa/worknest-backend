@@ -1,67 +1,161 @@
-import express from "express";
+import express, {
+  ErrorRequestHandler,
+} from "express";
+
 import dotenv from "dotenv";
-import connectDB from "./config/db";
+import mongoose from "mongoose";
 import fileUpload from "express-fileupload";
 import cookieParser from "cookie-parser";
+
+import connectDB from "./config/db";
+
+// Import routes
+
 import authRoutes from "./routes/authRoutes";
+
 import jobRoutes from "./routes/jobRoutes";
 
-// Load environment variables first
+import applicationRoutes from "./routes/applicationRoutes";
+
+import savedJobRoutes from "./routes/savedJobRoutes";
+
+// Load environment variables
+
 dotenv.config();
+
+// Initialise Express
 
 const app = express();
 
-// Connect to MongoDB
-connectDB();
+// ============================================================
+// MIDDLEWARE
+// ============================================================
 
-// Middleware - first is Parse JSON
+// Parse JSON requests
+
 app.use(express.json());
-app.use(fileUpload());
-// app.use("/api/jobs", jobRoutes);
+
+// Parse cookies
+
 app.use(cookieParser());
-app.use("/api/auth", authRoutes);
-app.use("/api/jobs", jobRoutes);
 
+// Handle file uploads
 
-
-
-
-// CORS Middleware - allows requests from frontend
-// app.use((req, res, next) => {
-//   res.header("Access-Control-Allow-Origin", process.env.CLIENT_URL || "*");
-//   res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
-//   res.header(
-//     "Access-Control-Allow-Headers",
-//     "Origin, X-Requested-With, Content-Type, Accept, Authorization"
-//   );
-//   res.header("Access-Control-Allow-Credentials", "true");
-//   next();
-// });
-
-// Routes
-app.get("/", (req, res) => {
-  res.send("Welcome to The Worknest API!");
-});
-
-
-
-// Handle file uploads — for property images
 app.use(
   fileUpload({
-    useTempFiles:false,
-    limits: { fileSize: 10 * 1024 * 1024 },//10 mb per file
-    abortOnLimit:true
+    useTempFiles: false,
+
+    limits: {
+      fileSize: 10 * 1024 * 1024,
+    },
+
+    abortOnLimit: true,
   })
 );
 
+// ============================================================
+// TEST ROUTE
+// ============================================================
 
-// Start the server
-const PORT = process.env.PORT || 3800;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-  console.log(`Environment: ${process.env.NODE_ENV}`);
-  console.log(`Frontend URL: ${process.env.CLIENT_URL}`);
+app.get("/", (req, res) => {
+  res.send(
+    "Welcome to The Worknest API!"
+  );
 });
 
+// ============================================================
+// REGISTER ROUTES
+// ============================================================
+
+// Authentication
+
+app.use(
+  "/api/auth",
+  authRoutes
+);
+
+// Jobs
+
+app.use(
+  "/api/jobs",
+  jobRoutes
+);
+
+// Applications
+
+app.use(
+  "/api/applications",
+  applicationRoutes
+);
+
+// Saved jobs
+
+app.use(
+  "/api/saved-jobs",
+  savedJobRoutes
+);
+
+// ============================================================
+// GLOBAL ERROR HANDLER
+// ============================================================
+
+const handleError: ErrorRequestHandler = (
+  error,
+  _req,
+  res,
+  next
+) => {
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  // Duplicate records
+
+  if (error?.code === 11000) {
+    res.status(409).json({
+      success: false,
+      message: "Record already exists",
+    });
+
+  } else if (
+    error instanceof
+      mongoose.Error.CastError ||
+    error instanceof
+      mongoose.Error.ValidationError ||
+    error?.status === 400
+  ) {
+    res.status(400).json({
+      success: false,
+      message:
+        "Invalid ID or request data",
+    });
+
+  } else {
+    res.status(500).json({
+      success: false,
+      message:
+        "Unable to complete request",
+    });
+  }
+};
+
+app.use(handleError);
+
+// ============================================================
+// START SERVER
+// ============================================================
+
+if (require.main === module) {
+  const PORT =
+    process.env.PORT || 3800;
+
+  connectDB().then(() => {
+    app.listen(PORT, () => {
+      console.log(
+        `Server running on port ${PORT}`
+      );
+    });
+  });
+}
 
 export default app;

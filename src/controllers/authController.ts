@@ -16,9 +16,10 @@ const sendTokenResponse = (
   res: Response
 ): void => {
   const token = generateJWT(
-    user._id.toString(),
-    user.role
-  );
+  user._id.toString(),
+  user.role,
+  user.sessionVersion
+);
 
   // Stores the Token in a Cookie
   res.cookie("token", token, {
@@ -273,7 +274,6 @@ export const login = async (
     }
 
     console.log("User found:", user.email);
-    console.log("Stored password:", user.password);
 
     // Check if email is verified before password check
     if (!user.isVerified) {
@@ -305,25 +305,40 @@ export const login = async (
   }
 };
 
+
 // ============================================================
 // LOGOUT USER
 // POST /api/auth/logout
-// ============================================================     
+// ============================================================
 
 export const logout = async (
   req: Request,
   res: Response
 ): Promise<void> => {
-  res.cookie("token", "", {
-    httpOnly: true,
-    expires: new Date(0),
-  });
+
+  // Invalidate existing authentication tokens
+
+  await User.updateOne(
+    {
+      _id: req.user!.id,
+    },
+    {
+      $inc: {
+        sessionVersion: 1,
+      },
+    }
+  );
+
+  // Clear authentication cookie
+
+  res.clearCookie("token");
 
   res.status(200).json({
     success: true,
     message: "Logged out successfully",
   });
 };
+
 
 // ============================================================
 // GET CURRENT USER
@@ -364,6 +379,9 @@ export const logout = async (
         fullName: user.fullName,
         email: user.email,
         role: user.role,
+        phoneNumber: user.phoneNumber,
+        bio: user.bio,
+        dateOfBirth: user.dateOfBirth,
         profilePicture: user.profilePicture,
         currentLocation: user.currentLocation,
         country: user.country,

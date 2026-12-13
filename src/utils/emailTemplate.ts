@@ -53,7 +53,7 @@ export const verificationEmailTemplate = (
 
           <div class="body">
             <h2>Welcome, ${fullName}! </h2>
-            <p>Thanks for creating your NestFinder Pro account. Please verify your email address by clicking the button below.</p>
+            <p>Thanks for creating your WorkNest account. Please verify your email address by clicking the button below.</p>
 
             <div class="btn-wrap">
               <a href="${verifyUrl}" class="btn">Verify My Email</a>
@@ -69,7 +69,7 @@ export const verificationEmailTemplate = (
           </div>
 
           <div class="footer">
-            <p>©️ ${new Date().getFullYear()} NestFinder Pro. All rights reserved.</p>
+            <p>©️ ${new Date().getFullYear()} WorkNest. All rights reserved.</p>
             <p style="margin-top:4px;">123 Prestige Drive, Lagos, Nigeria</p>
           </div>
 
@@ -114,17 +114,17 @@ export const welcomeEmailTemplate = (
         <div class="container">
 
           <div class="header">
-            <h1>NestFinder Pro</h1>
+            <h1>WorkNest</h1>
           </div>
 
           <div class="body">
             <h2>You're all set, ${fullName}! </h2>
-            <p>Your email has been verified. You now have full access to NestFinder Pro — browse premium listings and connect with our agents.</p>
-            <p style="color:#75928B;font-size:13px;">Welcome to the NestFinder Pro family!</p>
+            <p>Your email has been verified. You now have full access to WorkNest — browse premium listings and connect with our agents.</p>
+            <p style="color:#75928B;font-size:13px;">Welcome to the WorkNest family!</p>
           </div>
 
           <div class="footer">
-            <p>©️ ${new Date().getFullYear()} NestFinder Pro. All rights reserved.</p>
+            <p>©️ ${new Date().getFullYear()} WorkNest. All rights reserved.</p>
           </div>
 
         </div>
@@ -138,7 +138,7 @@ export const passwordResetEmailTemplate = (
   fullName: string,
   resetUrl: string
 ): { subject: string; html: string } => ({
-  subject: "Reset Your NestFinder Pro Password",
+  subject: "Reset Your WorkNest Password",
   html: `
     <!DOCTYPE html>
     <html lang="en">
@@ -177,7 +177,7 @@ export const passwordResetEmailTemplate = (
         <div class="container">
 
           <div class="header">
-            <h1>NestFinder Pro</h1>
+            <h1>WorkNest</h1>
             <p>Your trusted real estate partner</p>
           </div>
 
@@ -200,7 +200,7 @@ export const passwordResetEmailTemplate = (
           </div>
 
           <div class="footer">
-            <p>©️ ${new Date().getFullYear()} NestFinder Pro. All rights reserved.</p>
+            <p>©️ ${new Date().getFullYear()} WorkNest. All rights reserved.</p>
             <p style="margin-top:4px;">123 Prestige Drive, Lagos, Nigeria</p>
           </div>
 

@@ -10,6 +10,13 @@ import {
 } from "../controllers/authController";
 
 import {
+  forgotPassword,
+  resetPassword,
+  changePassword,
+  updateProfile,
+} from "../controllers/accountController";
+
+import {
   protect,
   authorize,
 } from "../middleware/authMiddleware";
@@ -20,40 +27,82 @@ const router = express.Router();
 // PUBLIC ROUTES
 // ============================================================
 
-// Register a new Job Seeker
-// POST /api/auth/register
+// Register job seeker
 
-router.post("/register", register);
+router.post(
+  "/register",
+  register
+);
 
-// Email verification
-// GET /api/auth/verify-email/:token
-router.get("/verify-email/:token", verifyEmail);
+// Verify email
+
+router.get(
+  "/verify-email/:token",
+  verifyEmail
+);
 
 // Login
-// POST /api/auth/login
 
-router.post("/login", login);
+router.post(
+  "/login",
+  login
+);
+
+// Forgot password
+
+router.post(
+  "/forgot-password",
+  forgotPassword
+);
+
+// Reset password
+
+router.post(
+  "/reset-password/:token",
+  resetPassword
+);
 
 // ============================================================
 // PROTECTED ROUTES
 // ============================================================
 
 // Logout
-// POST /api/auth/logout
 
-router.post("/logout", protect, logout);
+router.post(
+  "/logout",
+  protect,
+  logout
+);
 
-// Get current logged-in user
-// GET /api/auth/me
+// Get current user
 
-router.get("/me", protect, getMe);
+router.get(
+  "/me",
+  protect,
+  getMe
+);
+
+// Update user profile
+
+router.put(
+  "/profile",
+  protect,
+  updateProfile
+);
+
+// Change password
+
+router.put(
+  "/change-password",
+  protect,
+  changePassword
+);
 
 // ============================================================
 // SUPER ADMIN ROUTES
 // ============================================================
 
-// Create Job Admin
-// POST /api/auth/create-job-admin
+// Create job admin
 
 router.post(
   "/create-job-admin",
