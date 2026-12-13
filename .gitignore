@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Compiled TypeScript
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# macOS files
+.DS_Store
+
+# Editor settings
+.vscode/
+.idea/
+
+# TypeScript build information
+*.tsbuildinfo
+
+# Personal notes
+note.txt
