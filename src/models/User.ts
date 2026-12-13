@@ -42,6 +42,10 @@ export interface IUser extends Document {
   bio?: string;
   profilePicture?: string;
   isVerified: boolean;
+  sessionVersion: number;
+  resetDigest?: string;
+  resetExpires?: Date;
+  resetSentAt?: Date;
   emailVerifyToken?: string;
   emailVerifyExpire?: Date;
   language: Language;
@@ -117,6 +121,36 @@ const userSchema = new Schema<IUser>(
     type: Boolean,
    default: false,
     },
+
+    // Authentication session version
+
+sessionVersion: {
+  type: Number,
+  default: 0,
+},
+
+// Hashed password reset token
+
+resetDigest: {
+  type: String,
+  select: false,
+  index: true,
+  sparse: true,
+},
+
+// Password reset expiration
+
+resetExpires: {
+  type: Date,
+  select: false,
+},
+
+// Last password reset email
+
+resetSentAt: {
+  type: Date,
+  select: false,
+},
 
     emailVerifyToken: {
     type: String,

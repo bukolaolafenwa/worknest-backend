@@ -36,7 +36,15 @@ router.get("/:id", getJob);
 // Create a new job
 // POST /api/jobs
 
-router.post("/", protect, createJob);
+router.post(
+  "/",
+  protect,
+  authorize(
+    UserRole.SUPER_ADMIN,
+    UserRole.JOB_ADMIN
+  ),
+  createJob
+);
 
 export default router;
 

@@ -1,69 +1,43 @@
-// import mongoose, { Document, Schema } from "mongoose";
-// import { IUser } from "./User";
-// import { IJob } from "./Job";
+import { model, Schema } from "mongoose";
 
-// // ============================================================
-// // SAVED JOB DOCUMENT INTERFACE
-// // ============================================================
+// ============================================================
+// SAVED JOB SCHEMA
+// ============================================================
 
-// export interface ISavedJob extends Document {
-//   user: mongoose.Types.ObjectId | IUser;
-//   job: mongoose.Types.ObjectId | IJob;
+const savedJobSchema = new Schema(
+  {
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
 
-//   createdAt: Date;
-//   updatedAt: Date;
-// }
+    job: {
+      type: Schema.Types.ObjectId,
+      ref: "Job",
+      required: true,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
 
-// // ============================================================
-// // SAVED JOB SCHEMA
-// // ============================================================
+// Prevent duplicate saved jobs
 
-// const savedJobSchema = new Schema<ISavedJob>(
-//   {
-//     user: {
-//       type: Schema.Types.ObjectId,
-//       ref: "User",
-//       required: true,
-//     },
+savedJobSchema.index(
+  {
+    user: 1,
+    job: 1,
+  },
+  {
+    unique: true,
+  }
+);
 
-//     job: {
-//       type: Schema.Types.ObjectId,
-//       ref: "Job",
-//       required: true,
-//     },
-//   },
-//   {
-//     timestamps: true,
-//   }
-// );
+// Export model
 
-// // ============================================================
-// // INDEXES
-// // ============================================================
-
-// // Prevent a user from saving the same job more than once
-// savedJobSchema.index(
-//   {
-//     user: 1,
-//     job: 1,
-//   },
-//   {
-//     unique: true,
-//   }
-// );
-
-// // Speed up fetching a user's saved jobs
-// savedJobSchema.index({
-//   user: 1,
-// });
-
-// // ============================================================
-// // MODEL
-// // ============================================================
-
-// const SavedJob = mongoose.model<ISavedJob>(
-//   "SavedJob",
-//   savedJobSchema
-// );
-
-// export default SavedJob;
+export default model(
+  "SavedJob",
+  savedJobSchema
+);
